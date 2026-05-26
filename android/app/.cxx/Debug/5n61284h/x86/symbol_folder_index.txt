@@ -1,0 +1,1 @@
+/Users/gal.orr/git/tests/ai-testing/apps/pokemon-data-app/android/app/build/intermediates/cxx/Debug/5n61284h/obj/x86

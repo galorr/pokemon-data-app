@@ -1,0 +1,14 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : [],
+		"nodes" : []
+	},
+	"installers" : [],
+	"paths" : 
+	{
+		"build" : "RNImagePickerSpec_autolinked_build",
+		"source" : "/Users/gal.orr/git/tests/ai-testing/node_modules/react-native-image-picker/android/build/generated/source/codegen/jni"
+	}
+}
