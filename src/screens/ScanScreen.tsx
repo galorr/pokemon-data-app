@@ -21,6 +21,7 @@ import { fetchPokemonById, toSummary } from '../api/pokemon';
 import { ScanIcon, PokeballIcon, GalleryIcon } from '../components/Icons';
 import { TypeBadge } from '../components/TypeBadge';
 import { recognizePokemonFromImage } from '../utils/cardRecognition';
+import { runBatchTest } from '../utils/batchTest';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type ScanState = 'idle' | 'scanning' | 'result';
@@ -32,6 +33,12 @@ function delay(ms: number) {
 export function ScanScreen() {
   const navigation = useNavigation<Nav>();
   const [scanState, setScanState] = useState<ScanState>('idle');
+
+  // DEV-only: auto-run batch test on mount
+  useEffect(() => {
+    if (__DEV__) { runBatchTest(); }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [pokemon, setPokemon] = useState<PokemonSummary | null>(null);
   const [error, setError] = useState(false);
   const [pickedImageUri, setPickedImageUri] = useState<string | null>(null);
@@ -105,7 +112,8 @@ export function ScanScreen() {
       ]);
       setPokemon(toSummary(raw));
       setScanState('result');
-    } catch {
+    } catch (e) {
+      console.log('[SCAN] error:', e instanceof Error ? e.message : String(e));
       setError(true);
       setScanState('idle');
     }
@@ -155,13 +163,14 @@ export function ScanScreen() {
         .map((t) => TYPE_NAMES_HE[t] || t)
         .join(' ו');
       const text = `${pokemon.nameHe}, סוג ${typeNames}`;
-      try {
-        Tts.setDefaultLanguage('he-IL').then(() => {
-          Tts.speak(text);
+      Tts.setDefaultEngine('com.google.android.tts')
+        .catch(() => null)
+        .then(() => Tts.setDefaultLanguage('he-IL'))
+        .catch(() => null)
+        .then(() => Tts.speak(text))
+        .catch(() => {
+          // TTS unavailable — fail silently
         });
-      } catch {
-        // TTS unavailable — fail silently
-      }
     }
   }, [scanState, pokemon]);
 
@@ -321,6 +330,16 @@ export function ScanScreen() {
             {UI_STRINGS.scanFromGallery}
           </Text>
         </TouchableOpacity>
+
+        {__DEV__ && (
+          <TouchableOpacity
+            style={styles.testButton}
+            onPress={runBatchTest}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.testButtonText}>Run Tests (110 images)</Text>
+          </TouchableOpacity>
+        )}
 
       </View>
     </SafeAreaView>
@@ -537,5 +556,17 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
     textAlign: 'center',
     writingDirection: 'rtl',
+  },
+  testButton: {
+    marginTop: 24,
+    borderWidth: 1,
+    borderColor: '#999',
+    borderRadius: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 20,
+  },
+  testButtonText: {
+    fontSize: 12,
+    color: '#999',
   },
 });
