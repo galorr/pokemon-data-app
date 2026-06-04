@@ -42,16 +42,11 @@ export async function recognizePokemonFromImage(
     }
   }
 
-  console.log('[OCR] ja:', JSON.stringify(jaBlocks));
-  console.log('[OCR] latin:', JSON.stringify(latinBlocks));
-
   if (textBlocks.length === 0) {
-    console.log('[OCR] no text found');
     return null;
   }
 
   const match = matchPokemonName(textBlocks);
-  console.log('[OCR] match:', match ? match.englishName : 'null');
   if (!match) {
     return null;
   }
