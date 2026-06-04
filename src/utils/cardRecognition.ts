@@ -24,11 +24,15 @@ export async function recognizePokemonFromImage(
   // Extract text blocks ordered top-to-bottom (ML Kit returns them this way)
   const textBlocks = result.blocks.map((block) => block.text);
 
+  console.log('[OCR] blocks:', JSON.stringify(textBlocks));
+
   if (textBlocks.length === 0) {
+    console.log('[OCR] no text found');
     return null;
   }
 
   const match = matchPokemonName(textBlocks);
+  console.log('[OCR] match:', match ? match.englishName : 'null');
   if (!match) {
     return null;
   }

@@ -6,22 +6,25 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomTabParamList } from './types';
 import { HomeScreen } from '../screens/HomeScreen';
 import { ScanScreen } from '../screens/ScanScreen';
+import { SearchScreen } from '../screens/SearchScreen';
 import { CollectionScreen } from '../screens/CollectionScreen';
 import { COLORS } from '../constants/colors';
 import { UI_STRINGS } from '../constants/translations';
-import { HomeIcon, ScanIcon, CollectionIcon } from '../components/Icons';
+import { HomeIcon, ScanIcon, SearchIcon, CollectionIcon } from '../components/Icons';
 
 const Tab = createBottomTabNavigator<BottomTabParamList>();
 
 const TAB_ICONS: Record<string, React.FC<{ size?: number; color?: string }>> = {
   Home: HomeIcon,
   Scan: ScanIcon,
+  Search: SearchIcon,
   Collection: CollectionIcon,
 };
 
 const TAB_LABELS: Record<string, string> = {
   Home: UI_STRINGS.home,
   Scan: UI_STRINGS.scan,
+  Search: UI_STRINGS.search,
   Collection: UI_STRINGS.collection,
 };
 
@@ -89,6 +92,7 @@ export function BottomTabNavigator() {
     >
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Scan" component={ScanScreen} />
+      <Tab.Screen name="Search" component={SearchScreen} />
       <Tab.Screen name="Collection" component={CollectionScreen} />
     </Tab.Navigator>
   );
