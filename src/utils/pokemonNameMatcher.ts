@@ -149,46 +149,36 @@ export function matchPokemonName(textBlocks: string[]): MatchResult | null {
 
   const earlyBlocks = textBlocks.slice(0, EARLY_BLOCK_COUNT);
 
-  // Pass 1: Exact substring
-  // Japanese katakana names are restricted to early blocks to avoid attack-text false positives.
-  for (const [blocks, names] of [
-    [textBlocks, NON_JA_NAMES],
-    [earlyBlocks, JA_NAMES],
-  ] as [string[], string[]][]) {
-    for (const block of blocks) {
-      const normalized = normalizeApostrophes(block);
-      const lower = normalized.toLowerCase();
-      for (const name of names) {
-        if (name.length >= 3 && lower.includes(name)) {
-          const en = NAME_LOOKUP.get(name)!;
-          return {
-            englishName: en,
-            hebrewName: POKEMON_NAMES_HE[en],
-            matchedText: block,
-          };
-        }
+  // Pass 1: Exact substring (earlyBlocks only — card name area)
+  // Both JA and NON_JA are restricted to earlyBlocks to prevent English attack/ability
+  // text on variant cards from matching before the Pokémon name.
+  for (const block of earlyBlocks) {
+    const normalized = normalizeApostrophes(block);
+    const lower = normalized.toLowerCase();
+    for (const name of KNOWN_NAMES) {
+      if (name.length >= 3 && lower.includes(name)) {
+        const en = NAME_LOOKUP.get(name)!;
+        return {
+          englishName: en,
+          hebrewName: POKEMON_NAMES_HE[en],
+          matchedText: block,
+        };
       }
     }
   }
 
-  // Pass 2: Word-level exact
-  for (const [blocks, jaOnly] of [
-    [textBlocks, false],
-    [earlyBlocks, true],
-  ] as [string[], boolean][]) {
-    for (const block of blocks) {
-      const words = normalizeApostrophes(block).split(/\s+/);
-      for (const word of words) {
-        if (jaOnly !== isKatakana(word)) continue;
-        const lower = word.toLowerCase();
-        const en = NAME_LOOKUP.get(lower);
-        if (en) {
-          return {
-            englishName: en,
-            hebrewName: POKEMON_NAMES_HE[en],
-            matchedText: block,
-          };
-        }
+  // Pass 2: Word-level exact (earlyBlocks only)
+  for (const block of earlyBlocks) {
+    const words = normalizeApostrophes(block).split(/\s+/);
+    for (const word of words) {
+      const lower = word.toLowerCase();
+      const en = NAME_LOOKUP.get(lower);
+      if (en) {
+        return {
+          englishName: en,
+          hebrewName: POKEMON_NAMES_HE[en],
+          matchedText: block,
+        };
       }
     }
   }
