@@ -8,6 +8,7 @@ export type RootStackParamList = {
 export type BottomTabParamList = {
   Home: undefined;
   Scan: undefined;
+  Search: undefined;
   Collection: undefined;
 };
 

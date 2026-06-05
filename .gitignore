@@ -7,3 +7,8 @@ android/.gradle
 android/app/build
 ios/Pods
 ios/build
+e2e/screenshots
+playwright-report
+test-results
+android/build
+android/app/.cxx/Debug

@@ -32,6 +32,7 @@ export default defineConfig({
   cacheDir: 'node_modules/.vite/pokemon-data-app',
   define: {
     global: 'window',
+    __DEV__: 'false',
   },
   resolve: {
     extensions,

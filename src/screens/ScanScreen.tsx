@@ -32,6 +32,7 @@ function delay(ms: number) {
 export function ScanScreen() {
   const navigation = useNavigation<Nav>();
   const [scanState, setScanState] = useState<ScanState>('idle');
+
   const [pokemon, setPokemon] = useState<PokemonSummary | null>(null);
   const [error, setError] = useState(false);
   const [pickedImageUri, setPickedImageUri] = useState<string | null>(null);
@@ -105,7 +106,8 @@ export function ScanScreen() {
       ]);
       setPokemon(toSummary(raw));
       setScanState('result');
-    } catch {
+    } catch (e) {
+      console.log('[SCAN] error:', e instanceof Error ? e.message : String(e));
       setError(true);
       setScanState('idle');
     }
@@ -155,13 +157,14 @@ export function ScanScreen() {
         .map((t) => TYPE_NAMES_HE[t] || t)
         .join(' ו');
       const text = `${pokemon.nameHe}, סוג ${typeNames}`;
-      try {
-        Tts.setDefaultLanguage('he-IL').then(() => {
-          Tts.speak(text);
+      Tts.setDefaultEngine('com.google.android.tts')
+        .catch(() => null)
+        .then(() => Tts.setDefaultLanguage('he-IL'))
+        .catch(() => null)
+        .then(() => Tts.speak(text))
+        .catch(() => {
+          // TTS unavailable — fail silently
         });
-      } catch {
-        // TTS unavailable — fail silently
-      }
     }
   }, [scanState, pokemon]);
 
