@@ -21,7 +21,6 @@ import { fetchPokemonById, toSummary } from '../api/pokemon';
 import { ScanIcon, PokeballIcon, GalleryIcon } from '../components/Icons';
 import { TypeBadge } from '../components/TypeBadge';
 import { recognizePokemonFromImage } from '../utils/cardRecognition';
-import { runBatchTest } from '../utils/batchTest';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type ScanState = 'idle' | 'scanning' | 'result';
@@ -33,12 +32,6 @@ function delay(ms: number) {
 export function ScanScreen() {
   const navigation = useNavigation<Nav>();
   const [scanState, setScanState] = useState<ScanState>('idle');
-
-  // DEV-only: run batch test on mount to verify OCR accuracy
-  useEffect(() => {
-    if (__DEV__) { runBatchTest(); }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const [pokemon, setPokemon] = useState<PokemonSummary | null>(null);
   const [error, setError] = useState(false);
